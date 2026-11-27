@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harmony і теорія обмежень</title>
+<meta name="description" content="Посібник для керівника: теорія обмежень (TOC), лінійка Harmony і застосування інструментів до стратегії та відділу продажів.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: sticky header + left index (desktop) / chip strip (phone); one chapter visible at a time, buffer green/yellow/red as the subject's own signal colors */
+:root{
+  --bg:#F2F5F6; --surface:#FFFFFF; --ink:#13202A; --muted:#566570; --line:#D3DDE1;
+  --accent:#0D6876; --accent-ink:#FFFFFF; --soft:#DDEEF1;
+  --g:#2E8656; --y:#B98210; --r:#B93D28;
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1317; --surface:#141D23; --ink:#E2E9EC; --muted:#97A6AF; --line:#25333B;
+  --accent:#5BB8C6; --accent-ink:#06191D; --soft:#15313A;
+  --g:#4FB47F; --y:#E0AC3A; --r:#E26B53; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0D1317; --surface:#141D23; --ink:#E2E9EC; --muted:#97A6AF; --line:#25333B;
+  --accent:#5BB8C6; --accent-ink:#06191D; --soft:#15313A;
+  --g:#4FB47F; --y:#E0AC3A; --r:#E26B53; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,4vw,2.35rem);letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:500;font-size:1.25rem;margin-top:2.4rem}
+h3{font-size:1.05rem;font-weight:600;margin-top:1.4rem}
+p,li{max-width:66ch}
+p{margin:.7rem 0}
+ul,ol{padding-left:1.25rem;margin:.6rem 0}
+li{margin:.3rem 0}
+strong{font-weight:600}
+.mono,.eyebrow,.tag{font-family:var(--mono)}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);
+  display:flex;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line);max-width:1180px;margin:0 auto}
+.brand{font-family:var(--display);font-weight:500;font-size:.95rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buffer{display:flex;width:54px;height:6px;flex:none}
+.buffer i{flex:1}.buffer i:nth-child(1){background:var(--g)}.buffer i:nth-child(2){background:var(--y)}.buffer i:nth-child(3){background:var(--r)}
+.theme-btn{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  font-size:1.15rem;line-height:1;cursor:pointer;border-radius:50%}
+.theme-btn:hover{border-color:var(--accent)}
+.home{flex:none;font-family:var(--mono);font-size:.78rem;text-decoration:none}
+
+/* shell */
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:28px 64px}
+nav.index{position:sticky;top:76px;align-self:start}
+nav.index ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2px}
+nav.index li{margin:0;max-width:none}
+nav.index a{display:grid;grid-template-columns:2.2em 1fr;gap:4px;padding:7px 8px;color:var(--muted);text-decoration:none;font-size:.92rem;line-height:1.35}
+nav.index a .n{font-family:var(--mono);font-size:.8rem;padding-top:1px}
+nav.index a:hover{color:var(--ink)}
+nav.index a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:inset 2px 0 0 var(--accent)}
+nav.index a.todo{opacity:.55}
+.idx-label{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 8px}
+main{min-width:0}
+.page[hidden]{display:none!important}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+.lede{font-size:1.12rem;color:var(--muted);max-width:60ch;margin-top:1rem}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:12px 48px}
+  nav.index{position:static}
+  .idx-label{display:none}
+  nav.index ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:thin}
+  nav.index a{display:flex;gap:6px;white-space:nowrap;border:1px solid var(--line);background:var(--surface);padding:6px 10px}
+  nav.index a[aria-current="page"]{box-shadow:none;border-color:var(--accent);color:var(--accent)}
+}
+
+/* content blocks */
+.example{background:var(--soft);padding:16px 18px;margin:1.2rem 0;max-width:72ch}
+.example .tag{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem}
+.example p:first-of-type{margin-top:0}
+.example p:last-child{margin-bottom:0}
+.note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;color:var(--muted);max-width:72ch;margin:1.2rem 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:1.2rem 0}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px;min-width:0}
+.card h3{margin-top:0;font-size:1rem}
+.card p{font-size:.95rem;margin:.5rem 0 0}
+.card .tag{font-size:.72rem;color:var(--muted);letter-spacing:.06em}
+.scroll{overflow-x:auto;margin:1.2rem 0;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem;background:var(--surface)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td:first-child{font-weight:600}
+.steps{list-style:none;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:12px;margin:1.2rem 0}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:12px;max-width:72ch;margin:0}
+.steps>li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:1.3rem;color:var(--accent);line-height:1.3}
+.steps h3{margin:0}
+.steps p{margin:.3rem 0 0}
+.steps .ex{font-size:.94rem;color:var(--muted)}
+.formula{font-family:var(--mono);background:var(--surface);border:1px solid var(--line);padding:12px 14px;font-size:.92rem;display:inline-block;max-width:100%;overflow-x:auto}
+.figure{background:var(--surface);border:1px solid var(--line);padding:16px;margin:1.2rem 0}
+.figure figcaption{font-size:.85rem;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--body)}
+.s-box{fill:var(--bg);stroke:var(--line)}
+.s-box.hot{fill:var(--soft);stroke:var(--r);stroke-width:2}
+.s-t{fill:var(--ink);font-size:13px}
+.s-m{fill:var(--muted);font-size:11px;font-family:var(--mono)}
+.s-hot{fill:var(--r);font-size:11px;font-family:var(--mono)}
+.s-line{stroke:var(--muted);stroke-width:1.5;fill:none}
+.pill{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:2px 8px;border:1px solid currentColor;margin-right:4px}
+.pill.g{color:var(--g)}.pill.y{color:var(--y)}.pill.r{color:var(--r)}
+.src{font-size:.88rem;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.pager button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:.92rem;padding:8px 14px;cursor:pointer;text-align:left}
+.pager button:hover{border-color:var(--accent);color:var(--accent)}
+.pager .lbl{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pending{color:var(--muted)}
+.node{background:var(--surface);border:1px solid var(--line);max-width:76ch;margin:1.2rem 0}
+.node .head{padding:10px 16px;font-family:var(--mono);font-size:.78rem;color:var(--accent);border-bottom:1px solid var(--line)}
+.node .row{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.node .row:last-child{border-bottom:0}
+.node .row.st{background:var(--soft)}
+.node .k{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.node .k b{display:block;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.88rem;color:var(--ink);font-weight:500;margin-top:2px}
+.node .row p{margin:0;font-size:.95rem}
+@media (max-width:560px){.node .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.tree{list-style:none;padding:0;margin:1.2rem 0;max-width:78ch}
+.tree li{max-width:none;margin:0}
+.tree .tn{background:var(--surface);border:1px solid var(--line);padding:10px 14px;display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:10px}
+.tree>li>.tn{border-color:var(--accent)}
+.tree .id{font-family:var(--mono);font-size:.8rem;color:var(--accent);padding-top:2px}
+.tree .s{font-weight:600;display:block}
+.tree .t{color:var(--muted);font-size:.93rem;display:block;margin-top:2px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:1.2rem 0}
+.week{background:var(--surface);border:1px solid var(--line);padding:16px 18px;min-width:0}
+.week h3{margin:.2rem 0 .4rem}
+.week .tag{font-size:.72rem;letter-spacing:.1em;color:var(--accent)}
+.week .res{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin:10px 0 0}
+.check{list-style:none;padding:0;margin:.6rem 0;display:flex;flex-direction:column;gap:6px}
+.check li{margin:0;max-width:none}
+.check label{display:grid;grid-template-columns:1.4rem minmax(0,1fr);gap:8px;cursor:pointer;align-items:start;font-size:.95rem}
+.check input{width:1.05rem;height:1.05rem;margin:.25rem 0 0;accent-color:var(--accent)}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+.reading{list-style:none;padding:0;margin:1rem 0;max-width:80ch;border-top:1px solid var(--line)}
+.reading li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);margin:0;max-width:none}
+.reading .n{font-family:var(--mono);color:var(--accent);font-size:.74rem;letter-spacing:.06em;padding-top:3px}
+.reading .t{font-weight:600}
+.reading .m{font-size:.8rem;color:var(--muted);font-family:var(--mono);display:block;margin-top:2px}
+.reading p{margin:.3rem 0 0;font-size:.95rem}
+.tree ul{list-style:none;padding-left:18px;margin:8px 0 8px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion:no-preference){.page{animation:fade .25s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="buffer" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="brand">Harmony · теорія обмежень</div>
+  <a class="home" href="./">← На головну</a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Змінити тему" title="Світла / темна тема">◐</button>
+</header>
+
+<div class="shell">
+<nav class="index" aria-label="Розділи">
+  <p class="idx-label">Розділи</p>
+  <ol id="navList">
+    <li><a href="#overview" data-go="overview"><span class="n">01</span><span>Що таке Harmony</span></a></li>
+    <li><a href="#base" data-go="base"><span class="n">02</span><span>База ТОС</span></a></li>
+    <li><a href="#tp" data-go="tp"><span class="n">03</span><span>Мисленнєві процеси</span></a></li>
+    <li><a href="#cloud" data-go="cloud"><span class="n">04</span><span>Хмара і ProConCloud</span></a></li>
+    <li><a href="#st" data-go="st"><span class="n">05</span><span>Дерево стратегії й тактики</span></a></li>
+    <li><a href="#vv" data-go="vv"><span class="n">06</span><span>Viable Vision і пропозиція</span></a></li>
+    <li><a href="#sales" data-go="sales"><span class="n">07</span><span>Практикум для відділу продажів</span></a></li>
+    <li><a href="#sources" data-go="sources"><span class="n">08</span><span>Джерела: читати й дивитися</span></a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<!-- ============ 01 OVERVIEW ============ -->
+<section class="page" data-page="overview">
+  <p class="eyebrow">01 · Огляд</p>
+  <h1>Harmony і теорія обмежень</h1>
+  <p class="lede">Посібник для керівника: що таке теорія обмежень (TOC), як із неї виросла лінійка Harmony і як застосувати ці інструменти до стратегії та відділу продажів.</p>
+
+  <h2>Теорія обмежень в одному абзаці</h2>
+  <p>Елияху Голдратт, ізраїльський фізик, описав підхід у бізнес-романі «Мета» (1984). Головна думка: результат будь-якої системи визначає одне або кілька обмежень, як міцність ланцюга визначає найслабша ланка. Покращення в будь-якому іншому місці майже нічого не дають. Тому керівник має знайти обмеження, вичавити з нього максимум, підлаштувати під нього решту і тільки потім розширювати.</p>
+  <p>Згодом підхід вийшов за межі виробництва: проєкти (Critical Chain), ланцюги постачання, продажі й маркетинг, стратегія. Для роботи з «м'якими» проблемами Голдратт створив мисленнєві процеси (Thinking Processes), логічні дерева для аналізу і змін.</p>
+
+  <h2>Що таке Harmony</h2>
+  <p>Harmony не є окремою школою чи альтернативою ТОС. Це лінійка застосунків від <strong>Goldratt Research Labs</strong>. Компанію заснував у 2007 році Алан Барнард на прохання Голдратта як дослідницький центр для нових застосувань ТОС. Барнард працював із Голдраттом близько 20 років і є головним архітектором Harmony.</p>
+  <p>Застосунки переводять пізні інструменти ТОС у покроковий процес, через який можна провести команду, а не тільки консультанта.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <span class="tag">СТРАТЕГІЯ ТА ВИКОНАННЯ</span>
+      <h3>Harmony S&amp;T / Change Maker</h3>
+      <p>Проєктування дерева стратегії й тактики, перевірка логіки з командою, планування, контроль виконання через буфери та постійне вдосконалення.</p>
+      <p><a href="#st" data-go="st">Розділ 05 →</a></p>
+    </div>
+    <div class="card">
+      <span class="tag">РІШЕННЯ І КОНФЛІКТИ</span>
+      <h3>Harmony Decision Maker</h3>
+      <p>Метод ProConCloud: список «за/проти» Франкліна, поєднаний із хмарою конфлікту Голдратта. Є безкоштовна мобільна та вебверсія.</p>
+      <p><a href="#cloud" data-go="cloud">Розділ 04 →</a></p>
+    </div>
+    <div class="card">
+      <span class="tag">НАВЧАННЯ</span>
+      <h3>Change Simulator</h3>
+      <p>Симуляції, де команда на моделі бачить, як працює обмеження, мультизадачність і буфери, перш ніж міняти реальні процеси.</p>
+      <p><a href="#sources" data-go="sources">Розділ 08 →</a></p>
+    </div>
+  </div>
+
+  <h2>Логіка змін, на якій усе стоїть</h2>
+  <p>Будь-яка зміна в ТОС відповідає на чотири питання по черзі. Кожному питанню відповідає свій інструмент, і посібник іде в тому самому порядку.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Питання</th><th>Що з'ясовуємо</th><th>Інструмент</th><th>Розділ</th></tr></thead>
+      <tbody>
+        <tr><td>Навіщо змінювати?</td><td>Розрив між ціллю і поточним результатом</td><td>Ціль, метрики T / I / OE</td><td>02</td></tr>
+        <tr><td>Що змінювати?</td><td>Коренева проблема, ключовий конфлікт</td><td>Дерево поточної реальності, хмара</td><td>03–04</td></tr>
+        <tr><td>На що змінювати?</td><td>Рішення і його побічні ефекти</td><td>Ін'єкції, дерево майбутньої реальності</td><td>03–04</td></tr>
+        <tr><td>Як здійснити зміну?</td><td>Хто, що, в якій послідовності, як контролювати</td><td>Дерево стратегії й тактики, буфери</td><td>05–07</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">Як читати: розділи 02–03 дають мову ТОС, 04–05 є серцем Harmony, 06–07 переносять усе на продажі. Кожен розділ має приклад на матеріалі B2B-відділу продажів.</div>
+</section>
+
+<!-- ============ 02 BASE ============ -->
+<section class="page" data-page="base" hidden>
+  <p class="eyebrow">02 · Основи</p>
+  <h1>База теорії обмежень</h1>
+  <p class="lede">Три ідеї, без яких решта не працює: обмеження, п'ять фокусуючих кроків і три гроші-метрики.</p>
+
+  <h2>Обмеження і ланцюг</h2>
+  <p>Обмеження — це все, що не дає системі отримати більше одиниць цілі. Для комерційної компанії ціль формулюють як «заробляти більше грошей зараз і в майбутньому». Ланки мають різну пропускну здатність, і потік через усю систему дорівнює потоку через найвужчу.</p>
+
+  <figure class="figure">
+    <div class="scroll" style="margin:0">
+    <svg viewBox="0 0 700 170" width="700" height="170" role="img" aria-label="Воронка продажів як ланцюг: демо-зустрічі пропускають лише 90 угод на місяць">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <g>
+        <rect class="s-box" x="10" y="40" width="110" height="64"/>
+        <text class="s-t" x="65" y="68" text-anchor="middle">Ліди</text>
+        <text class="s-m" x="65" y="88" text-anchor="middle">400 / міс</text>
+        <rect class="s-box" x="150" y="40" width="110" height="64"/>
+        <text class="s-t" x="205" y="68" text-anchor="middle">Кваліфікація</text>
+        <text class="s-m" x="205" y="88" text-anchor="middle">250 / міс</text>
+        <rect class="s-box hot" x="290" y="40" width="110" height="64"/>
+        <text class="s-t" x="345" y="68" text-anchor="middle">Демо</text>
+        <text class="s-hot" x="345" y="88" text-anchor="middle">90 / міс</text>
+        <rect class="s-box" x="430" y="40" width="110" height="64"/>
+        <text class="s-t" x="485" y="68" text-anchor="middle">Пропозиція</text>
+        <text class="s-m" x="485" y="88" text-anchor="middle">140 / міс</text>
+        <rect class="s-box" x="570" y="40" width="110" height="64"/>
+        <text class="s-t" x="625" y="68" text-anchor="middle">Оплата</text>
+        <text class="s-m" x="625" y="88" text-anchor="middle">120 / міс</text>
+        <line class="s-line" x1="120" y1="72" x2="148" y2="72" marker-end="url(#ar)"/>
+        <line class="s-line" x1="260" y1="72" x2="288" y2="72" marker-end="url(#ar)"/>
+        <line class="s-line" x1="400" y1="72" x2="428" y2="72" marker-end="url(#ar)"/>
+        <line class="s-line" x1="540" y1="72" x2="568" y2="72" marker-end="url(#ar)"/>
+        <text class="s-hot" x="345" y="128" text-anchor="middle">обмеження</text>
+        <text class="s-m" x="345" y="150" text-anchor="middle">потік усієї системи ≤ 90 угод на місяць</text>
+        <text class="s-m" x="65" y="26" text-anchor="middle">пропускна здатність етапу</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Умовний приклад. Перед демо накопичується черга, а наступні етапи простоюють. Додаткові ліди тільки збільшать чергу.</figcaption>
+  </figure>
+
+  <h3>Три типи обмежень</h3>
+  <div class="grid3">
+    <div class="card"><span class="tag">ФІЗИЧНЕ</span><h3>Ресурс</h3><p>Бракує потужності: людей, годин досвідчених менеджерів, слотів на демо, часу онбордингу.</p></div>
+    <div class="card"><span class="tag">РИНКОВЕ</span><h3>Попит</h3><p>Потужності вистачає, а замовлень мало. Обмеження сидить у пропозиції та позиціонуванні.</p></div>
+    <div class="card"><span class="tag">ПОЛІТИКА</span><h3>Правило</h3><p>Писане чи неписане правило, метрика або звичка. Голдратт вважав цей тип найпоширенішим і найдешевшим для зняття.</p></div>
+  </div>
+
+  <h2>П'ять фокусуючих кроків</h2>
+  <ol class="steps">
+    <li><div><h3>Знайти обмеження</h3><p>Де збирається черга, на кого всі чекають, який етап завжди «зашитий».</p><p class="ex">Приклад: у CRM угоди на етапі «демо призначено» висять 12 днів, на інших етапах 2–3 дні.</p></div></li>
+    <li><div><h3>Вичавити з нього максимум</h3><p>Нічого не купуючи, прибрати втрати часу обмеження.</p><p class="ex">Приклад: демо проводять тільки кваліфіковані ліди; підготовку матеріалів, нагадування і запис робить асистент; no-show зменшують підтвердженням за день.</p></div></li>
+    <li><div><h3>Підпорядкувати все інше</h3><p>Інші етапи працюють у ритмі обмеження, а не на власний максимум.</p><p class="ex">Приклад: маркетинг не наганяє ліди понад те, що можна продемонструвати; SDR оцінюють за якістю записаних демо, а не за кількістю дзвінків.</p></div></li>
+    <li><div><h3>Розширити обмеження</h3><p>Тільки тепер інвестувати: найняти, навчити, автоматизувати.</p><p class="ex">Приклад: записане демо для малих клієнтів, вебінар-демо на групу, навчити ще трьох менеджерів проводити демо.</p></div></li>
+    <li><div><h3>Повернутися до кроку 1</h3><p>Обмеження переміститься. Не дати інерції правил, придуманих для старого обмеження, стати новим.</p><p class="ex">Приклад: після розширення демо вузьким місцем стає підписання договору або онбординг.</p></div></li>
+  </ol>
+
+  <h2>Три метрики замість «економії»</h2>
+  <p>ТОС оцінює кожне рішення трьома грошовими величинами.</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">T · THROUGHPUT</span><h3>Прохід</h3><p>Швидкість, з якою система заробляє гроші через продажі: виручка мінус справді змінні витрати (комісії платіжних систем, партнерські виплати).</p></div>
+    <div class="card"><span class="tag">I · INVESTMENT</span><h3>Інвестиції</h3><p>Гроші, вкладені в систему: обладнання, запаси, незавершена робота, вартість залучення, яку ще не повернули.</p></div>
+    <div class="card"><span class="tag">OE · OPERATING EXPENSE</span><h3>Операційні витрати</h3><p>Гроші, які система витрачає, щоб перетворити інвестиції на прохід: зарплати, оренда, інструменти.</p></div>
+  </div>
+  <p><span class="formula">Чистий прибуток = T − OE &nbsp;·&nbsp; ROI = (T − OE) / I</span></p>
+  <p>Пріоритет: спершу збільшувати T, потім стримувати I, і лише потім різати OE. Скорочення витрат має межу (нуль), а зростання проходу її не має.</p>
+
+  <div class="example">
+    <span class="tag">Приклад · рішення про знижку</span>
+    <p>Клієнт просить 15% знижки. Звичайний підхід дивиться на маржу угоди. ТОС питає дві речі: чи забирає ця угода час обмеження і скільки T вона дає на годину обмеження.</p>
+    <p>Якщо обмеження зараз у часі сильних менеджерів, угода з невеликою знижкою, але коротким циклом може дати більше T на годину, ніж «повна ціна» з трьома місяцями переговорів. Якщо обмеження в попиті, знижка може бути розумною ціною за нового клієнта, але тоді питання вже до сегментації і пропозиції (розділ 06).</p>
+  </div>
+
+  <h2>Типові пастки</h2>
+  <ul>
+    <li><strong>Локальні оптимуми.</strong> Кожен етап максимізує свою метрику (дзвінки, ліди, демо), а загальний потік не росте.</li>
+    <li><strong>Покращувати все одночасно.</strong> Зусилля розпорошуються на неважливі ланки.</li>
+    <li><strong>Розширювати до вичавлювання.</strong> Найняти ще 5 людей, не прибравши втрати часу в тих, хто вже є.</li>
+    <li><strong>Інерція.</strong> Обмеження перемістилося, а KPI і правила лишилися під старе.</li>
+  </ul>
+  <p class="src">Детальніше: <a href="https://en.wikipedia.org/wiki/Theory_of_constraints" target="_blank" rel="noopener">Wikipedia: Theory of constraints</a> · <a href="https://www.toc-goldratt.com/en/toc-application/five-focusing-steps" target="_blank" rel="noopener">Five Focusing Steps на toc-goldratt.com</a> · <a href="https://www.toc-goldratt.com/en/toc-application/throughput-accounting" target="_blank" rel="noopener">Throughput Accounting</a></p>
+</section>
+
+<!-- ============ 03 THINKING PROCESSES ============ -->
+<section class="page" data-page="tp" hidden>
+  <p class="eyebrow">03 · Інструменти аналізу</p>
+  <h1>Мисленнєві процеси</h1>
+  <p class="lede">Коли обмеження не «станок», а правило, звичка чи конфлікт інтересів, потрібна логіка. Мисленнєві процеси — це набір дерев причин і наслідків для таких випадків.</p>
+
+  <h2>Набір інструментів</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Інструмент</th><th>Питання</th><th>Що отримуємо</th></tr></thead>
+      <tbody>
+        <tr><td>Дерево поточної реальності (CRT)</td><td>Що змінювати?</td><td>Ланцюжки «якщо… то…» від небажаних явищ до кількох кореневих причин</td></tr>
+        <tr><td>Хмара, що випаровується (EC)</td><td>Чому проблему досі не вирішили?</td><td>Конфлікт, що тримає систему, і припущення за ним</td></tr>
+        <tr><td>Дерево майбутньої реальності (FRT)</td><td>На що змінювати?</td><td>Перевірка, що ін'єкція дасть бажані ефекти</td></tr>
+        <tr><td>Негативна гілка (NBR)</td><td>Що може піти не так?</td><td>Побічні ефекти рішення і як їх закрити</td></tr>
+        <tr><td>Дерево передумов (PRT)</td><td>Що заважає впровадити?</td><td>Перешкоди і проміжні цілі в правильній послідовності</td></tr>
+        <tr><td>Дерево переходу (TrT)</td><td>Які кроки?</td><td>Детальний план дій із логікою кожного кроку</td></tr>
+        <tr><td>Дерево стратегії й тактики (S&amp;T)</td><td>Як провести зміну через усю організацію?</td><td>Ієрархія змін для кожного рівня, з припущеннями</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>S&amp;T Голдратт створив останнім. Воно збирає результати інших дерев в одну карту змін, і саме на ньому побудований Harmony.</p>
+
+  <h2>Небажані явища (UDE)</h2>
+  <p>Аналіз починають із 5–10 небажаних явищ: конкретних, реальних, неприємних для системи фактів. Формулюють їх як стан, без «бо» і без готового рішення.</p>
+  <div class="example">
+    <span class="tag">Приклад · UDE відділу продажів</span>
+    <ol>
+      <li>Значна частина угод закривається в останній тиждень місяця.</li>
+      <li>Менеджери дають знижки, щоб встигнути до кінця періоду.</li>
+      <li>Кількість демо росте, а конверсія в оплату падає.</li>
+      <li>Сильні менеджери витрачають час на дрібних клієнтів.</li>
+      <li>Нові менеджери виходять на план пізніше, ніж очікували.</li>
+      <li>Прогноз продажів суттєво розходиться з фактом.</li>
+    </ol>
+    <p>Якщо зв'язати ці явища причинами, часто виходить одна-дві кореневі речі. Наприклад, бонус рахується за місячний план, тому вигідно «збирати» угоди в кінці місяця і дотискати знижкою; той самий бонус не розрізняє клієнтів за розміром. Це обмеження-політика, і грошей на його зняття не треба.</p>
+  </div>
+
+  <h2>Як перевіряти логіку</h2>
+  <p>Логічне дерево читають вголос: «якщо [причина], то [наслідок]». Будь-хто з команди може висловити застереження. Голдратт задав для цього вісім категорій обґрунтованих заперечень (CLR):</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Категорія</th><th>Що перевіряє</th></tr></thead>
+      <tbody>
+        <tr><td>Ясність</td><td>Чи всі однаково розуміють формулювання</td></tr>
+        <tr><td>Існування сутності</td><td>Чи це явище справді є</td></tr>
+        <tr><td>Існування причини</td><td>Чи справді причина веде до наслідку</td></tr>
+        <tr><td>Достатність причини</td><td>Чи бракує ще однієї умови («і»)</td></tr>
+        <tr><td>Додаткова причина</td><td>Чи може той самий наслідок мати іншу причину</td></tr>
+        <tr><td>Зворотний зв'язок</td><td>Чи не переплутали причину і наслідок</td></tr>
+        <tr><td>Передбачуваний наслідок</td><td>Якщо причина є, що ще ми мали б бачити</td></tr>
+        <tr><td>Тавтологія</td><td>Чи не доводимо причину самим наслідком</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="example">
+    <span class="tag">Приклад · перевірка «передбачуваним наслідком»</span>
+    <p>Гіпотеза: «угоди збираються в кінці місяця через місячний бонус». Якщо це правда, у менеджерів на квартальному плані (наприклад, enterprise) пік має бути в кінці кварталу, а не місяця. Дані в CRM перевіряють це за 15 хвилин.</p>
+  </div>
+
+  <h2>Спрощений маршрут</h2>
+  <p>Повний набір дерев вимагає досвіду і часу. Тому сучасна практика, зокрема в Goldratt Research Labs, часто йде коротше:</p>
+  <ol>
+    <li>Сформулювати розрив: ціль, поточний стан, чому це важливо.</li>
+    <li>Зібрати UDE і для кожного (або для групи) намалювати хмару конфлікту.</li>
+    <li>Знайти спільний конфлікт, що повторюється в кількох хмарах.</li>
+    <li>Виявити й оскаржити припущення, знайти ін'єкцію.</li>
+    <li>Перевірити ін'єкцію на негативні наслідки та оформити як вузол дерева S&amp;T.</li>
+  </ol>
+  <p>Цей маршрут і закладений у застосунки Harmony. Хмара розібрана в наступному розділі.</p>
+  <p class="src">Детальніше: <a href="https://www.toc-goldratt.com/en/toc-application/thinking-processes" target="_blank" rel="noopener">Thinking Processes на toc-goldratt.com</a> · <a href="https://www.toc-goldratt.com/en/toc-application/current-reality-tree" target="_blank" rel="noopener">Current Reality Tree</a> · Вільям Детмер, «Теорія обмежень Голдратта» (див. розділ 08)</p>
+</section>
+
+<!-- ============ 04 CLOUD ============ -->
+<section class="page" data-page="cloud" hidden>
+  <p class="eyebrow">04 · Рішення і конфлікти</p>
+  <h1>Хмара і ProConCloud</h1>
+  <p class="lede">Більшість хронічних проблем не вирішено не через брак ідей, а через конфлікт: два розумні вимоги тягнуть у протилежні боки. Хмара показує цей конфлікт і припущення, які його тримають.</p>
+
+  <h2>Будова хмари</h2>
+  <p>П'ять блоків. Читається справа наліво: «Щоб досягти A, нам потрібно B. Щоб мати B, ми мусимо D. З іншого боку, щоб досягти A, потрібно C, а для C ми мусимо D′. D і D′ не можуть існувати разом».</p>
+
+  <figure class="figure">
+    <div class="scroll" style="margin:0">
+    <svg viewBox="0 0 700 272" width="700" height="272" role="img" aria-label="Хмара конфлікту: знижка до кінця місяця">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect class="s-box" x="10" y="98" width="170" height="76"/>
+      <text class="s-m" x="22" y="118">A · СПІЛЬНА ЦІЛЬ</text>
+      <text class="s-t" x="22" y="140">Стабільне зростання</text>
+      <text class="s-t" x="22" y="158">доходу відділу</text>
+
+      <rect class="s-box" x="255" y="18" width="180" height="76"/>
+      <text class="s-m" x="267" y="38">B · ПОТРЕБА</text>
+      <text class="s-t" x="267" y="60">Виконати план</text>
+      <text class="s-t" x="267" y="78">цього місяця</text>
+
+      <rect class="s-box" x="255" y="178" width="180" height="76"/>
+      <text class="s-m" x="267" y="198">C · ПОТРЕБА</text>
+      <text class="s-t" x="267" y="220">Зберегти ціну</text>
+      <text class="s-t" x="267" y="238">і цінність продукту</text>
+
+      <rect class="s-box hot" x="510" y="18" width="180" height="76"/>
+      <text class="s-m" x="522" y="38">D · ДІЯ</text>
+      <text class="s-t" x="522" y="60">Дати знижку, щоб</text>
+      <text class="s-t" x="522" y="78">закрити угоду зараз</text>
+
+      <rect class="s-box hot" x="510" y="178" width="180" height="76"/>
+      <text class="s-m" x="522" y="198">D′ · ДІЯ</text>
+      <text class="s-t" x="522" y="220">Не давати</text>
+      <text class="s-t" x="522" y="238">знижку</text>
+
+      <line class="s-line" x1="255" y1="56" x2="182" y2="118" marker-end="url(#ar2)"/>
+      <line class="s-line" x1="255" y1="216" x2="182" y2="156" marker-end="url(#ar2)"/>
+      <line class="s-line" x1="510" y1="56" x2="437" y2="56" marker-end="url(#ar2)"/>
+      <line class="s-line" x1="510" y1="216" x2="437" y2="216" marker-end="url(#ar2)"/>
+      <path d="M600,96 L586,114 L614,134 L586,154 L600,176" style="stroke:var(--r);stroke-width:2;fill:none"/>
+      <text class="s-hot" x="622" y="140">конфлікт</text>
+    </svg>
+    </div>
+    <figcaption>Стрілки читаються як «необхідно для». Між D і D′ конфлікт: обидві дії не можуть бути правдою одночасно.</figcaption>
+  </figure>
+
+  <h2>Розбір прикладу</h2>
+  <p>Конфлікт знайомий: керівник тисне на план, власник продукту — на ціну, а менеджер щомісяця обирає знову. Компроміс («знижка не більше 10%») погіршує обидві сторони. Хмара шукає не компроміс, а припущення, яке робить конфлікт уявним.</p>
+  <h3>Припущення під кожною стрілкою</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Стрілка</th><th>Чому ми так вважаємо</th><th>Чи завжди це правда?</th></tr></thead>
+      <tbody>
+        <tr><td>B ← D</td><td>Без знижки клієнт не підпише в цьому місяці</td><td>Частина клієнтів відкладає рішення не через ціну, а через страх впровадження чи брак часу</td></tr>
+        <tr><td>B ← D</td><td>План можна виконати тільки угодами «на межі»</td><td>Ні, якщо воронка рівномірна, а не збирається в кінці місяця</td></tr>
+        <tr><td>A ← B</td><td>Місячний план — правильний вимірник зростання</td><td>Для довгих циклів (enterprise) місяць занадто короткий</td></tr>
+        <tr><td>C ← D′</td><td>Будь-яка знижка руйнує цінність</td><td>Знижка в обмін на щось (передоплата, рік, кейс) цінність не руйнує</td></tr>
+        <tr><td>D ↔ D′</td><td>Поступка клієнту можлива тільки в ціні</td><td>Можна поступитися в чомусь, що для нас дешеве, а для клієнта цінне</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Ін'єкції — дії, що знімають конфлікт</h3>
+  <ul>
+    <li><strong>Обмін, а не подарунок.</strong> Знижка тільки за річну передоплату. T і гроші ростуть зараз, ціна не падає.</li>
+    <li><strong>Цінність з дедлайном замість ціни.</strong> Безкоштовне налаштування або навчання персоналу при підписанні до дати. Для нас це години онбордингу, для клієнта — зняття страху впровадження.</li>
+    <li><strong>Інший горизонт плану</strong> для довгих угод: квартальний план для enterprise прибирає тиск «до 30-го».</li>
+  </ul>
+  <div class="note">Перевірка ін'єкції: вона має одночасно забезпечувати і B, і C. Якщо закриває тільки одну сторону, це компроміс, а не рішення.</div>
+
+  <h2>Чотири способи «випарувати» хмару</h2>
+  <ol class="steps">
+    <li><div><h3>Атакувати стрілку B ← D</h3><p>Знайти інший спосіб отримати B без D.</p></div></li>
+    <li><div><h3>Атакувати стрілку C ← D′</h3><p>Отримати C, не відмовляючись від D.</p></div></li>
+    <li><div><h3>Атакувати конфлікт D ↔ D′</h3><p>Показати, що вони можуть існувати разом: частково, в різний час, для різних сегментів.</p></div></li>
+    <li><div><h3>Атакувати A ← B або A ← C</h3><p>Перевірити, чи потреба справді необхідна для цілі. Іноді конфлікт зникає, коли переформулювати вимірник.</p></div></li>
+  </ol>
+
+  <h2>ProConCloud: метод Барнарда</h2>
+  <p>Класичну хмару складно будувати з нуля: люди плутають потреби з діями. ProConCloud починає зі звичного — списку «за і проти» Бенджаміна Франкліна — і перетворює його на хмару.</p>
+  <p>Ідея проста. Будь-яке рішення — це вибір між «змінити» (D) і «не змінювати» (D′). Для кожного варіанту є плюси і мінуси. Плюси змінювати говорять про потребу B, плюси не змінювати — про потребу C. Мінуси кожного варіанту і є тими страхами, через які ми ходимо по колу.</p>
+
+  <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Плюси</th><th>Мінуси</th></tr></thead>
+      <tbody>
+        <tr><td>Змінити: квартальний план для enterprise</td><td>Менше знижок «до кінця місяця», реалістичніший прогноз, менеджери працюють з довгими угодами спокійно</td><td>Ризик розслабитися в перші два місяці, складніше рахувати бонус, неясно, як порівнювати з SMB</td></tr>
+        <tr><td>Не змінювати: місячний план для всіх</td><td>Простота, щомісячний ритм, усі в однакових умовах</td><td>Тиснемо знижками, прогноз неточний, сильні менеджери «ховають» угоди між місяцями</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="example">
+    <span class="tag">Як цим користуватися</span>
+    <ol>
+      <li><strong>Розрив.</strong> Що за проблема і чому її важливо вирішити саме зараз.</li>
+      <li><strong>Матриця змін.</strong> Плюси й мінуси змінювати і не змінювати, як у таблиці вище.</li>
+      <li><strong>Хмара.</strong> Плюси стають потребами B і C, рішення — D і D′, мінуси підказують припущення.</li>
+      <li><strong>Рішення і «так, але…».</strong> Шукаємо варіант, що зберігає плюси обох сторін і уникає мінусів. Збираємо заперечення людей, яких зміна стосується, і закриваємо кожне.</li>
+      <li><strong>Нова практика.</strong> Рішення оформлюємо як вузол дерева S&amp;T: що, навіщо, як, чому так, чому достатньо.</li>
+    </ol>
+    <p>Для прикладу вище: квартальний план з місячною контрольною точкою за воронкою (не за оплатами) зберігає ритм і прозорість, але прибирає тиск закриття до 30-го.</p>
+  </div>
+
+  <p>Цей процес Барнард і реалізував у безкоштовному застосунку Harmony Decision Maker (iOS, Android, веб). Його варто спробувати на одному реальному рішенні, перш ніж нести метод у команду.</p>
+  <p class="src">Детальніше: <a href="https://www.toc-goldratt.com/en/toc-application/evaporating-cloud" target="_blank" rel="noopener">Evaporating Cloud на toc-goldratt.com</a> · <a href="https://learningcenter.tocico.org/courses/introduction-to-strategy-and-tactic-the-toc-way-basics-workshop" target="_blank" rel="noopener">TOCICO: Change Matrix Cloud, вебінар Барнарда</a> · <a href="https://www.udemy.com/course/decision-making-in-a-complex-world/" target="_blank" rel="noopener">Udemy: Decision Making in a Complex World</a> · <a href="https://news.marketersmedia.com/harmony-decision-maker-app-for-better-faster-decisions-launched/88942690" target="_blank" rel="noopener">Про Harmony Decision Maker</a></p>
+</section>
+
+<!-- ============ 05 S&T ============ -->
+<section class="page" data-page="st" hidden>
+  <p class="eyebrow">05 · Серце Harmony</p>
+  <h1>Дерево стратегії й тактики</h1>
+  <p class="lede">Дерево S&amp;T — останній мисленнєвий процес Голдратта. Воно перетворює амбітну ціль на ієрархію необхідних і достатніх змін для кожного рівня організації, разом із логікою, чому кожна зміна потрібна.</p>
+
+  <h2>Нові визначення стратегії й тактики</h2>
+  <p>Голдратт дав двом словам суворий зміст, і на цьому все тримається:</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">СТРАТЕГІЯ</span><h3>«Навіщо?»</h3><p>Ціль конкретної зміни, сформульована як досягнутий стан, який можна виміряти. Не «покращити кваліфікацію», а «80% демо проводяться з кваліфікованими лідами».</p></div>
+    <div class="card"><span class="tag">ТАКТИКА</span><h3>«Як?»</h3><p>Зміна в правилах, процесах чи поведінці, яка досягає цієї стратегії. Тактика рівня N стає набором стратегій для рівня N+1.</p></div>
+    <div class="card"><span class="tag">ПРИПУЩЕННЯ</span><h3>«Чому?»</h3><p>Логіка, яку зазвичай тримають у голові. У S&amp;T її записують явно, щоб команда могла її перевірити й оскаржити.</p></div>
+  </div>
+
+  <h2>Анатомія вузла</h2>
+  <p>Кожен вузол дерева складається з п'яти полів. Нижче — повний вузол на умовному прикладі відділу продажів (цифри ілюстративні).</p>
+
+  <div class="node">
+    <div class="head">ВУЗОЛ 1.1 · РІВЕНЬ 2 · ВЛАСНИК: КЕРІВНИК SMB-ГРУПИ</div>
+    <div class="row"><div class="k">Необхідне припущення<b>Чому це потрібно?</b></div><p>Демо — обмеження воронки: на нього стоїть черга, а конверсія з демо в оплату падає, бо частину демо проводять для лідів без потреби чи бюджету. Кожна година демо з некваліфікованим лідом — втрачена година обмеження.</p></div>
+    <div class="row st"><div class="k">Стратегія<b>Що хочемо досягти?</b></div><p>Щонайменше 80% демо проводяться з кваліфікованими лідами; конверсія з демо в оплату зростає, черга на демо скорочується до 3 днів.</p></div>
+    <div class="row"><div class="k">Паралельне припущення<b>Чому саме цей шлях?</b></div><p>Відсіяти на вході дешевше, ніж «дотискати» після демо. Зараз кожен менеджер кваліфікує по-своєму; єдині критерії знімають суб'єктивність. Ризик: менеджери почнуть відсівати складних, але цінних клієнтів, тому відсіяне переглядаємо щотижня.</p></div>
+    <div class="row st"><div class="k">Тактика<b>Як?</b></div><p>Обов'язковий чек-лист кваліфікації в CRM; демо можна призначити лише після його заповнення; некваліфіковані ліди передаються в nurture-ланцюжок маркетингу.</p></div>
+    <div class="row"><div class="k">Припущення достатності<b>Чому кроків нижче достатньо?</b></div><p>Потрібні дві речі: спільне розуміння критеріїв (1.1.1) і процес для відсіяних лідів (1.1.2). Спершу 1.1.1, бо без критеріїв відсів буде довільним.</p></div>
+  </div>
+
+  <div class="note">Найцінніше поле — паралельне припущення. Саме тут записано досвід: що вже пробували, чому не спрацювало, де пастка. Через рік воно пояснює новому керівнику, чому правило саме таке.</div>
+
+  <h2>Рівні дерева</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Рівень</th><th>Для кого (за TOCICO)</th><th>Що змінюється</th><th>У відділі продажів</th></tr></thead>
+      <tbody>
+        <tr><td>L1</td><td>CEO</td><td>Фокус і показники верхнього рівня</td><td>Керівник продажів</td></tr>
+        <tr><td>L2</td><td>Віцепрезиденти, директори</td><td>Ті самі питання для своїх напрямів</td><td>Керівники груп (SMB, enterprise)</td></tr>
+        <tr><td>L3</td><td>Функціональні менеджери</td><td>Процеси й правила функцій</td><td>Тимліди, ролі (SDR, демо, онбординг)</td></tr>
+        <tr><td>L4</td><td>Працівники</td><td>Щоденна поведінка</td><td>Менеджери</td></tr>
+        <tr><td>L5</td><td>За потреби</td><td>Деталі послідовності і конкретні дії</td><td>Чек-листи, скрипти</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Виконання йде знизу вгору і зліва направо: спершу ліві гілки нижнього рівня, бо на них спираються наступні.</p>
+
+  <h2>Приклад гілки</h2>
+  <p>Умовне дерево для відділу, де обмеження — час демо (див. розділ 02). Для кожного вузла показано стратегію і тактику; припущення в реальному дереві заповнюються як у вузлі вище.</p>
+  <ul class="tree">
+    <li><div class="tn"><span class="id">1</span><div><span class="s">Відділ стабільно росте за новим MRR без пропорційного найму</span><span class="t">Тактика: керувати потоком угод через обмеження воронки, а не щомісячним тиском на план</span></div></div>
+      <ul>
+        <li><div class="tn"><span class="id">1.1</span><div><span class="s">Час демо витрачається тільки на угоди з реальним шансом</span><span class="t">Тактика: єдиний чек-лист кваліфікації; демо лише після нього</span></div></div>
+          <ul>
+            <li><div class="tn"><span class="id">1.1.1</span><div><span class="s">Усі однаково розуміють «кваліфікований лід»</span><span class="t">Тактика: розбір 20 програних угод; 5 питань в обов'язковому полі CRM</span></div></div></li>
+            <li><div class="tn"><span class="id">1.1.2</span><div><span class="s">Відсіяні ліди не губляться</span><span class="t">Тактика: їх веде nurture-ланцюжок маркетингу, а не менеджер</span></div></div></li>
+          </ul>
+        </li>
+        <li><div class="tn"><span class="id">1.2</span><div><span class="s">Мотивація підтримує рівний потік, а не пік у кінці місяця</span><span class="t">Тактика: квартальний горизонт для enterprise; знижка лише в обмін (розділ 04)</span></div></div></li>
+        <li><div class="tn"><span class="id">1.3</span><div><span class="s">Пропускна здатність демо росте без найму</span><span class="t">Тактика: групові вебінар-демо для малих клієнтів; асистент готує і підтверджує зустрічі</span></div></div></li>
+        <li><div class="tn"><span class="id">1.4</span><div><span class="s">Нові менеджери виходять на план швидше</span><span class="t">Тактика: онбординг на записах найкращих демо; наставник отримує частку бонусу новачка</span></div></div></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>Як перевірити дерево</h2>
+  <ol class="steps">
+    <li><div><h3>Зверху вниз — необхідність</h3><p>«Щоб досягти стратегії 1, нам необхідно 1.1, бо…». Якщо пояснення немає, вузол зайвий.</p></div></li>
+    <li><div><h3>Знизу вгору — достатність</h3><p>«Якщо ми досягнемо 1.1–1.4, то досягнемо 1». Якщо «ні, бо ще…» — бракує вузла.</p></div></li>
+    <li><div><h3>Один вузол — одна стратегія і одна тактика</h3><p>Вузол із трьома тактиками розбивають на три. Це тримає фокус і дає одного власника.</p></div></li>
+    <li><div><h3>Читати з людьми, яких це стосується</h3><p>Власник вузла має пройти припущення сам і висловити свої «так, але…». Так дерево стає планом команди, а не наказом.</p></div></li>
+  </ol>
+
+  <h2>Як Harmony веде виконання</h2>
+  <p>Після валідації дерево перетворюється на план. У Harmony для кожного вузла задають:</p>
+  <ul>
+    <li><strong>Для стратегії:</strong> власника, метрику, ціль, базове значення і очікуваний час досягнення.</li>
+    <li><strong>Для тактики:</strong> відповідальних, учасників, передумови, чек-лист і очікуваний час впровадження.</li>
+    <li><strong>Статус буфера:</strong> <span class="pill g">зелений</span> встигаємо, <span class="pill y">жовтий</span> готуємо план відновлення, <span class="pill r">червоний</span> діємо зараз.</li>
+    <li><strong>«Чекаємо на»</strong> і <strong>«План відновлення»</strong>: що блокує і що робимо, щоб наздогнати.</li>
+    <li><strong>Експорт в Excel</strong> у вигляді ієрархії робіт для тих, хто живе в таблицях.</li>
+  </ul>
+
+  <h2>S&amp;T, OKR і Balanced Scorecard</h2>
+  <p>У TOCICO є окрема сесія Барнарда, що порівнює дерево S&amp;T зі збалансованою системою показників. Головна відмінність: у BSC немає явних припущень, і він живе на рівні показників, а дерево S&amp;T спускається до рівня конкретних дій.</p>
+  <p>З OKR схожа історія. Objective близький до стратегії, key results — до її вимірника. Але в OKR немає тактики і немає запису, чому ми вважаємо, що це спрацює. Коли ціль не досягнуто, незрозуміло, що зламалося: виконання чи саме припущення.</p>
+  <div class="example">
+    <span class="tag">Практична порада</span>
+    <p>Не будуйте дерево на всю компанію одразу. Повне дерево — тижні роботи, і воно корисне лише якщо діагноз правильний. Почніть з однієї гілки: ваш відділ, 2–3 рівні, 4–6 вузлів на рівні. Якщо в компанії вже є OKR, можна лишити їх як ритм звітності, а дерево використати як логіку під ними.</p>
+  </div>
+  <p class="src">Детальніше: <a href="https://toc-goldratt.com/en/product/strategy-and-tactics" target="_blank" rel="noopener">Стаття «Strategy and Tactics» (Goldratt, R. Goldratt, Abramov) і безкоштовні приклади дерев</a> · <a href="https://www.toc-goldratt.com/en/toc-application/strategy-and-tactic-tree" target="_blank" rel="noopener">Strategy &amp; Tactic Tree на toc-goldratt.com</a> · <a href="https://bipulse.ru/app/dictionary/docs/strategy%20and%20tactics%20tree" target="_blank" rel="noopener">Визначення зі словника TOCICO</a> · <a href="https://learningcenter.tocico.org/courses/hyde-park-session-toc-strategy-tactics-tree-vs-balanced-scorecard-strategy-maps" target="_blank" rel="noopener">TOCICO: S&amp;T vs Balanced Scorecard</a> · <a href="https://www.toc-goldratt.com/en/product/harmony-s-and-t-software" target="_blank" rel="noopener">Harmony S&amp;T Software</a></p>
+</section>
+
+<!-- ============ 06 VV ============ -->
+<section class="page" data-page="vv" hidden>
+  <p class="eyebrow">06 · Ринок як обмеження</p>
+  <h1>Viable Vision і непереборна пропозиція</h1>
+  <p class="lede">Коли внутрішні обмеження зняті, обмеженням стає ринок: потужність є, а замовлень бракує. Тоді вузьке місце — в пропозиції. Цей розділ найближчий до роботи відділу продажів.</p>
+
+  <h2>Viable Vision</h2>
+  <p>Viable Vision — амбітна ціль, яку Голдратт пропонував компаніям: за кілька років (зазвичай говорять про чотири) вийти на чистий прибуток, рівний сьогоднішньому обороту. Сама цифра тут не головне. Вона змушує шукати не покращення на 10%, а зміну, що змінює позицію компанії на ринку.</p>
+  <p>Шлях описують трьома кроками, і дерево S&amp;T будують саме під них:</p>
+  <ol class="steps">
+    <li><div><h3>Побудувати вирішальну конкурентну перевагу (DCE)</h3><p>Задовольнити значну потребу клієнтів так, як не може жоден суттєвий конкурент.</p></div></li>
+    <li><div><h3>Монетизувати її</h3><p>Перетворити перевагу на пропозицію і продажі: сегментація, ціна, процес продажу.</p></div></li>
+    <li><div><h3>Утримати</h3><p>Не дати зростанню створити нове обмеження: в онбордингу, підтримці, фінансах, людях.</p></div></li>
+  </ol>
+
+  <h2>Де шукати перевагу</h2>
+  <p>Голдратт радив дивитися не на свій продукт, а на проблеми клієнта, які створює звична практика всієї галузі. Якщо всі гравці роблять однаково, а клієнти однаково страждають, саме там лежить DCE.</p>
+  <div class="example">
+    <span class="tag">Приклад · B2B SaaS для малого бізнесу</span>
+    <p>Небажані явища клієнта, типові для галузі:</p>
+    <ul>
+      <li>Платить за систему одразу, а ризик невдалого запуску лишається на ньому.</li>
+      <li>Запуск затягується, бо налаштування робить сам власник між іншими справами.</li>
+      <li>Персонал не вміє користуватися системою, і частина функцій простоює.</li>
+    </ul>
+    <p>Галузева політика, що це спричиняє: «продали — передали в підтримку». Ідея ін'єкції: продавець відповідає не за підписання, а за запуск. Чи це DCE, залежить від того, чи зможуть конкуренти швидко зробити те саме.</p>
+  </div>
+
+  <h2>Непереборна пропозиція</h2>
+  <p>У книзі «Ціль-2» Голдратт описує пропозицію, від якої клієнт не може відмовитися (у тексті її називають «мафіозною»). Критерії зручно використовувати як чек-лист:</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Критерій</th><th>Питання для перевірки</th></tr></thead>
+      <tbody>
+        <tr><td>Значна потреба</td><td>Ми знімаємо біль, який клієнт сам назве серед головних?</td></tr>
+        <tr><td>Важко відмовитися</td><td>Чи раціонально клієнту сказати «ні», якщо він повірив пропозиції?</td></tr>
+        <tr><td>Важко скопіювати</td><td>Чи може конкурент повторити її за кілька місяців без зміни своєї моделі?</td></tr>
+        <tr><td>Прийнятний ризик</td><td>Що буде з нами, якщо гарантію доведеться виконати для 20% клієнтів?</td></tr>
+        <tr><td>Спирається на нашу силу</td><td>Ми це робимо краще за інших уже зараз, а не «колись»?</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="example">
+    <span class="tag">Приклад формулювання (умовний)</span>
+    <p>«Запустимо систему і навчимо персонал за 7 днів. Якщо не встигнемо з нашої вини — наступний місяць безкоштовно».</p>
+    <p>Перед тим як продавати таке, перевірте розділ 02: гарантія переносить навантаження на онбординг. Якщо він не витримає, обмеження просто переїде з продажів у запуск, а гарантія з'їсть прибуток і репутацію.</p>
+  </div>
+
+  <h3>Сегментувати ринок, а не ресурси</h3>
+  <p>Ще одна ідея Голдратта: різним сегментам пропонувати різні пакети і ціни, але виконувати їх тими самими ресурсами. Наприклад, той самий продукт, але для мережі з п'яти точок пропозиція будується навколо контролю і звітності, а для однієї точки — навколо швидкого старту. Ресурси спільні, цінність і ціна різні.</p>
+
+  <h2>Шість шарів опору</h2>
+  <p>Будь-яка зміна, включно з покупкою, зустрічає опір у передбачуваному порядку. Пропущений шар повертається пізніше як «нам треба подумати». Цю модель Голдратт використовував і для впровадження змін всередині компанії, і для продажів.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Шар</th><th>Що звучить</th><th>Етап продажу</th></tr></thead>
+      <tbody>
+        <tr><td>1. Проблема</td><td>«У нас усе нормально»</td><td>Діагностика: клієнт сам формулює свої небажані явища</td></tr>
+        <tr><td>2. Напрям рішення</td><td>«Нам треба не це, а дешевший касир»</td><td>Узгодження, що саме має змінитися</td></tr>
+        <tr><td>3. Результат</td><td>«Це не дасть того, що ви кажете»</td><td>Кейси, цифри, пілот</td></tr>
+        <tr><td>4. Побічні ефекти</td><td>«Так, але персонал буде проти»</td><td>Негативні гілки: як закриваємо кожен ризик</td></tr>
+        <tr><td>5. Перешкоди</td><td>«Так, але в нас немає часу на впровадження»</td><td>План запуску, хто що робить</td></tr>
+        <tr><td>6. Неозвучений страх</td><td>Тиша, перенесення зустрічі</td><td>Робота з чемпіоном: що буде з ним, якщо не вийде</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="example">
+    <span class="tag">Як використати з командою</span>
+    <p>Візьміть 5 угод enterprise, які «зависли». Для кожної визначте, на якому шарі клієнт зупинився і який шар менеджер пропустив. Зазвичай виявляється, що презентацію почали до того, як клієнт погодився з проблемою (шар 1), і далі будь-які аргументи падають у порожнечу.</p>
+  </div>
+  <p class="src">Детальніше: <a href="https://www.toc-goldratt.com/en/topic/viable-vision" target="_blank" rel="noopener">Viable Vision на toc-goldratt.com</a> · <a href="https://www.toc-goldratt.com/en/toc-application/unrefusable-offers" target="_blank" rel="noopener">Unrefusable Offers</a> · <a href="https://www.toc-goldratt.com/en/toc-application/market-segmentation-and-pricing" target="_blank" rel="noopener">Market Segmentation and Pricing</a> · <a href="https://www.toc-goldratt.com/en/topic/change-management-buy-in" target="_blank" rel="noopener">Change Management / Buy-In</a> · <a href="https://www.librarything.com/work/228270" target="_blank" rel="noopener">Голдратт, «It's Not Luck»</a></p>
+</section>
+
+<!-- ============ 07 SALES ============ -->
+<section class="page" data-page="sales" hidden>
+  <p class="eyebrow">07 · Практика</p>
+  <h1>Практикум для відділу продажів</h1>
+  <p class="lede">План на чотири тижні, щоб пройти весь цикл на своєму відділі: від пошуку обмеження до гілки дерева S&amp;T з власниками. Позначки в чек-листах зберігаються у вашому браузері.</p>
+
+  <div class="weeks">
+    <div class="week">
+      <span class="tag">ТИЖДЕНЬ 1</span>
+      <h3>Знайти обмеження</h3>
+      <ul class="check">
+        <li><label><input type="checkbox" id="w1a"><span>Вивантажити з CRM час угод на кожному етапі за 3 місяці</span></label></li>
+        <li><label><input type="checkbox" id="w1b"><span>Знайти етап з найдовшою чергою або часом очікування</span></label></li>
+        <li><label><input type="checkbox" id="w1c"><span>Порахувати, скільки годин сильних менеджерів іде на продаж, а скільки на адмін і дрібні угоди</span></label></li>
+        <li><label><input type="checkbox" id="w1d"><span>Спитати 3–5 менеджерів: «На що ви найчастіше чекаєте?»</span></label></li>
+      </ul>
+      <p class="res">Результат: одне речення «Наше обмеження зараз — …, бо …» з даними.</p>
+    </div>
+    <div class="week">
+      <span class="tag">ТИЖДЕНЬ 2</span>
+      <h3>Небажані явища і хмари</h3>
+      <ul class="check">
+        <li><label><input type="checkbox" id="w2a"><span>Зібрати з тимлідами 6–10 небажаних явищ</span></label></li>
+        <li><label><input type="checkbox" id="w2b"><span>Намалювати хмару для трьох найболючіших</span></label></li>
+        <li><label><input type="checkbox" id="w2c"><span>Знайти конфлікт, що повторюється в кількох хмарах</span></label></li>
+        <li><label><input type="checkbox" id="w2d"><span>Записати припущення під кожною стрілкою</span></label></li>
+      </ul>
+      <p class="res">Результат: ключовий конфлікт і список припущень, які варто оскаржити.</p>
+    </div>
+    <div class="week">
+      <span class="tag">ТИЖДЕНЬ 3</span>
+      <h3>Рішення</h3>
+      <ul class="check">
+        <li><label><input type="checkbox" id="w3a"><span>Сформулювати 1–2 ін'єкції, що закривають обидві потреби хмари</span></label></li>
+        <li><label><input type="checkbox" id="w3b"><span>Пройти негативні гілки: що може піти не так і як це закриваємо</span></label></li>
+        <li><label><input type="checkbox" id="w3c"><span>Скласти чернетку гілки S&amp;T: вузол L1 і 3–5 вузлів L2</span></label></li>
+      </ul>
+      <p class="res">Результат: чернетка гілки з повністю заповненими вузлами.</p>
+    </div>
+    <div class="week">
+      <span class="tag">ТИЖДЕНЬ 4</span>
+      <h3>Запуск</h3>
+      <ul class="check">
+        <li><label><input type="checkbox" id="w4a"><span>Прочитати гілку з власниками вузлів, зібрати «так, але…»</span></label></li>
+        <li><label><input type="checkbox" id="w4b"><span>Для кожного вузла: власник, метрика, ціль, термін</span></label></li>
+        <li><label><input type="checkbox" id="w4c"><span>Запустити щотижневий розбір буферів на 30 хвилин</span></label></li>
+      </ul>
+      <p class="res">Результат: гілка в роботі, з ритмом контролю.</p>
+    </div>
+  </div>
+
+  <h2>Щотижневий розбір буферів</h2>
+  <p>Нарада, яка замінює звіт «хто скільки продав». 30 хвилин, розбираються тільки жовті й червоні вузли.</p>
+  <ol>
+    <li>Власник називає статус: <span class="pill y">жовтий</span> або <span class="pill r">червоний</span>.</li>
+    <li>«Чекаємо на…» — що конкретно блокує.</li>
+    <li>«План відновлення» — що робимо, хто і до коли.</li>
+    <li>Рішення керівника, якщо блок поза зоною власника.</li>
+  </ol>
+  <p><span class="pill g">зелені</span> вузли не обговорюються. Це головна економія часу: увага йде туди, де вона потрібна.</p>
+
+  <h2>Вправа: аудит KPI на локальні оптимуми</h2>
+  <p>Пройдіть кожен показник, за яким оцінюють менеджерів, і спитайте: він штовхає потік через обмеження чи змушує етап працювати на себе?</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Показник</th><th>Що заохочує</th><th>Ризик</th><th>Альтернатива через потік</th></tr></thead>
+      <tbody>
+        <tr><td>Дзвінки на день</td><td>Активність</td><td>Дзвінки заради дзвінків, гірші ліди на демо</td><td>Кількість кваліфікованих демо</td></tr>
+        <tr><td>Проведені демо</td><td>Завантаження демо</td><td>Демо з некваліфікованими, втрата часу обмеження</td><td>Конверсія демо → оплата, T на годину демо</td></tr>
+        <tr><td>% місячного плану</td><td>Ритм і результат</td><td>Пік у кінці місяця, знижки, перенос угод</td><td>Рівномірність потоку і точність прогнозу</td></tr>
+        <tr><td>Ліміт знижки</td><td>Захист ціни</td><td>Знижка «до межі» як норма</td><td>Знижка тільки в обмін на цінне для нас</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Шаблон: хмара за 20 хвилин</h2>
+  <div class="node">
+    <div class="head">ЗАПОВНЮЙТЕ В ЦЬОМУ ПОРЯДКУ</div>
+    <div class="row"><div class="k">D і D′<b>Між чим обираємо?</b></div><p>Дві дії, між якими команда хитається. Почніть з них — це найпростіше.</p></div>
+    <div class="row"><div class="k">B<b>Навіщо D?</b></div><p>Яку потребу забезпечує перша дія.</p></div>
+    <div class="row"><div class="k">C<b>Навіщо D′?</b></div><p>Яку потребу забезпечує друга дія.</p></div>
+    <div class="row st"><div class="k">A<b>Спільна ціль</b></div><p>Чого хочуть обидві сторони. Якщо спільної цілі немає, це не конфлікт, а різні цілі.</p></div>
+    <div class="row"><div class="k">Припущення<b>Чому кожна стрілка правда?</b></div><p>По 2–3 під кожною стрілкою. Шукайте слова «завжди», «тільки», «неможливо».</p></div>
+    <div class="row st"><div class="k">Ін'єкція<b>Що робить припущення хибним?</b></div><p>Дія, що забезпечує і B, і C. Перевірте: це не компроміс?</p></div>
+  </div>
+
+  <h2>Чого чекати чесно</h2>
+  <ul>
+    <li><strong>Швидкі результати дає крок «вичавити обмеження».</strong> Він не потребує грошей і часто дає ефект за кілька тижнів.</li>
+    <li><strong>Дерево S&amp;T на весь відділ — це місяць і більше</strong>, плюс дисципліна щотижневих розборів. Без ритму дерево стає гарною картинкою.</li>
+    <li><strong>У відділі на кілька десятків людей обмеження частіше в політиці</strong>: модель мотивації, правила розподілу лідів, KPI. Будь-яку зміну мотивації, наприклад бази бонусу, варто пропустити через ProConCloud до запуску.</li>
+    <li><strong>Методи не замінюють дані.</strong> Без гігієни CRM тиждень 1 стає обміном думками, і все далі будується на здогадці.</li>
+  </ul>
+</section>
+
+<!-- ============ 08 SOURCES ============ -->
+<section class="page" data-page="sources" hidden>
+  <p class="eyebrow">08 · Куди далі</p>
+  <h1>Джерела: читати й дивитися</h1>
+  <p class="lede">Книги в рекомендованому порядку читання, далі відео, курси і довідники. Частина матеріалів платна, це позначено.</p>
+
+  <h2>Книги</h2>
+  <ul class="reading">
+    <li><span class="n">01</span><div><span class="t">Голдратт, Кокс — «Мета» (The Goal)</span><span class="m">1984 · вхід · українською і російською є</span><p>Бізнес-роман про завод, з якого почалася ТОС. Тут народжуються обмеження і п'ять фокусуючих кроків. <a href="https://en.wikipedia.org/wiki/The_Goal_(novel)" target="_blank" rel="noopener">Про книгу</a></p></div></li>
+    <li><span class="n">02</span><div><span class="t">Голдратт — «Ціль-2. Справа не у везінні» (It's Not Luck)</span><span class="m">1994 · найважливіша для продажів</span><p>Хмари, логічні дерева, непереборна пропозиція, сегментація. ТОС застосовано до продажів, маркетингу і стратегії. <a href="https://www.librarything.com/work/228270" target="_blank" rel="noopener">Про книгу</a></p></div></li>
+    <li><span class="n">03</span><div><span class="t">Голдратт — «Вибір» (The Choice)</span><span class="m">2008 · мислення</span><p>Про ясне мислення, віру в те, що конфлікти можна прибрати, і про припущення. Філософська основа ProConCloud. <a href="https://www.toc-goldratt.com/en/books" target="_blank" rel="noopener">Книги Голдратта</a></p></div></li>
+    <li><span class="n">04</span><div><span class="t">Вільям Детмер — «Теорія обмежень Голдратта. Системний підхід до безперервного вдосконалення»</span><span class="m">практичний підручник · російською</span><p>Покроково: дерево поточної реальності, діаграма конфлікту, дерево майбутньої реальності, переходу, критерії перевірки логіки. <a href="https://www.retail.ru/books/teoriya-ogranicheniy-goldratta-sistemnyy-podkhod-k-nepreryvnomu-sovershenstvovaniyu" target="_blank" rel="noopener">Зміст книги</a></p></div></li>
+    <li><span class="n">05</span><div><span class="t">Голдратт — «Критичний ланцюг» (Critical Chain)</span><span class="m">1997 · проєкти</span><p>Буфери і мультизадачність. Звідси логіка зелених, жовтих і червоних статусів у Harmony. <a href="https://en.wikipedia.org/wiki/Theory_of_constraints" target="_blank" rel="noopener">Контекст у Wikipedia</a></p></div></li>
+    <li><span class="n">06</span><div><span class="t">Ефрат Голдратт-Ашлаг — «Правила потоку» (Goldratt's Rules of Flow)</span><span class="m">новіша · проєкти і нестандартна робота</span><p>Як керувати потоком роботи там, де немає конвеєра. Корисно для онбордингу і впроваджень. <a href="https://no.player.fm/series/workmatters/work-matters-s5-e11-rami-goldratt-theory-of-constraints" target="_blank" rel="noopener">Згадка в подкасті</a></p></div></li>
+    <li><span class="n">07</span><div><span class="t">Голдратт, Р. Голдратт, Абрамов — «Strategy and Tactics»</span><span class="m">стаття, 13 сторінок · англійською · платна</span><p>Головний текст про дерево S&amp;T. На сторінці є безкоштовні приклади дерев. <a href="https://toc-goldratt.com/en/product/strategy-and-tactics" target="_blank" rel="noopener">Сторінка статті</a></p></div></li>
+    <li><span class="n">08</span><div><span class="t">Cox, Schleier (ред.) — Theory of Constraints Handbook</span><span class="m">довідник · для глибини</span><p>Великий збірник від практиків. Читати вибірково, коли знадобиться конкретна тема. <a href="https://www.toc-goldratt.com/en/product/theory-of-constraints-handbook" target="_blank" rel="noopener">Зміст</a></p></div></li>
+  </ul>
+
+  <h2>Відео, курси, подкасти</h2>
+  <ul class="reading">
+    <li><span class="n">YOUTUBE</span><div><span class="t">Канал Алана Барнарда</span><span class="m">безкоштовно · автор Harmony</span><p>Лекції про рішення, ProConCloud і дерево S&amp;T. <a href="https://www.youtube.com/DrAlanBarnard" target="_blank" rel="noopener">youtube.com/DrAlanBarnard</a></p></div></li>
+    <li><span class="n">YOUTUBE</span><div><span class="t">LearningTOC</span><span class="m">безкоштовно · офіційний канал</span><p>Фрагменти виступів Голдратта і матеріали Goldratt Marketing. <a href="https://www.youtube.com/user/LearningTOC" target="_blank" rel="noopener">youtube.com/user/LearningTOC</a></p></div></li>
+    <li><span class="n">КУРС</span><div><span class="t">Decision Making in a Complex World</span><span class="m">Udemy · платно · Барнард</span><p>ProConCloud крок за кроком, з безкоштовним застосунком Harmony Decision Maker. Почніть з нього. <a href="https://www.udemy.com/course/decision-making-in-a-complex-world/" target="_blank" rel="noopener">Udemy</a></p></div></li>
+    <li><span class="n">КУРС</span><div><span class="t">Change Making in a Complex World</span><span class="m">Udemy · платно · Барнард</span><p>Дизайн дерева S&amp;T, процес Viable Vision і Harmony Change Maker з типовими деревами. <a href="https://www.udemy.com/course/change-making-in-a-complex-world/" target="_blank" rel="noopener">Udemy</a></p></div></li>
+    <li><span class="n">ВЕБІНАР</span><div><span class="t">Introduction to the Theory of Constraints</span><span class="m">TOCICO · Барнард</span><p>Що таке система і обмеження і як це допомагає рішенням керівника. <a href="https://learningcenter.tocico.org/courses/Introduction-to-the-Theory-of-Constraints" target="_blank" rel="noopener">TOCICO</a></p></div></li>
+    <li><span class="n">ВЕБІНАР</span><div><span class="t">S&amp;T Tree vs Balanced Scorecard</span><span class="m">TOCICO · Барнард</span><p>Корисно, якщо у вас уже є KPI-система чи стратегічна карта. <a href="https://learningcenter.tocico.org/courses/hyde-park-session-toc-strategy-tactics-tree-vs-balanced-scorecard-strategy-maps" target="_blank" rel="noopener">TOCICO</a></p></div></li>
+    <li><span class="n">ВЕБІНАР</span><div><span class="t">Standing on the Shoulders of Giants: Strategy</span><span class="m">TOCICO · Барнард і співавтори</span><p>Нові розробки в дизайні й аудиті дерев S&amp;T. <a href="https://learningcenter.tocico.org/courses/standing-on-the-shoulders-of-giants-strategy" target="_blank" rel="noopener">TOCICO</a></p></div></li>
+    <li><span class="n">ВЕБІНАР</span><div><span class="t">The ONE THING Focusing Cycle</span><span class="m">TOCICO · Барнард</span><p>П'ять кроків і ProConCloud для вибору однієї цілі, обмеження, конфлікту й експерименту. Пари «стратегія–тактика» 1:1. <a href="https://learningcenter.tocico.org/courses/the-one-thing-focusing-cycle-to-achieve-hyper-focus-part-1" target="_blank" rel="noopener">TOCICO</a></p></div></li>
+    <li><span class="n">ВІДЕО</span><div><span class="t">TOC.tv</span><span class="m">платна підписка</span><p>Записи програм і серій самого Голдратта, зокрема серія про стратегію і тактику. <a href="https://www.toc.tv" target="_blank" rel="noopener">toc.tv</a></p></div></li>
+    <li><span class="n">ПОДКАСТ</span><div><span class="t">Work Matters: Рамі Голдратт</span><span class="m">32 хв · безкоштовно</span><p>CEO Goldratt Consulting про суть ТОС і про те, як фокус на обмеженні знімає внутрішні конфлікти. <a href="https://no.player.fm/series/workmatters/work-matters-s5-e11-rami-goldratt-theory-of-constraints" target="_blank" rel="noopener">Player FM</a></p></div></li>
+  </ul>
+
+  <h2>Довідники, застосунки, спільноти</h2>
+  <ul class="reading">
+    <li><span class="n">ЗАСТОСУНОК</span><div><span class="t">Harmony Decision Maker</span><span class="m">безкоштовно · iOS, Android, веб</span><p>ProConCloud у телефоні. Найпростіший спосіб відчути метод на власному рішенні. <a href="https://news.marketersmedia.com/harmony-decision-maker-app-for-better-faster-decisions-launched/88942690" target="_blank" rel="noopener">Про застосунок</a> · <a href="https://www.dralanbarnard.com" target="_blank" rel="noopener">dralanbarnard.com</a></p></div></li>
+    <li><span class="n">ЗАСТОСУНОК</span><div><span class="t">Harmony S&amp;T</span><span class="m">підписка на 6 або 12 місяців · Windows і веб</span><p>Дизайн, валідація, планування і контроль виконання дерева S&amp;T. Має бібліотеку типових дерев. <a href="https://www.toc-goldratt.com/en/product/harmony-s-and-t-software" target="_blank" rel="noopener">Сторінка продукту</a></p></div></li>
+    <li><span class="n">ДОВІДНИК</span><div><span class="t">TOCPedia</span><span class="m">безкоштовно</span><p>Енциклопедія понять ТОС від Goldratt Marketing. <a href="https://www.toc-goldratt.com/en/tocpedia" target="_blank" rel="noopener">toc-goldratt.com/en/tocpedia</a></p></div></li>
+    <li><span class="n">СПІЛЬНОТА</span><div><span class="t">TOCICO</span><span class="m">міжнародна сертифікаційна організація ТОС</span><p>Бібліотека вебінарів, словник термінів, рекомендовані ресурси. Частина доступна лише членам. <a href="https://learningcenter.tocico.org/pages/resource-library" target="_blank" rel="noopener">Бібліотека</a> · <a href="https://www.tocico.org/general/recommended_links.asp" target="_blank" rel="noopener">Корисні посилання</a></p></div></li>
+    <li><span class="n">УКРАЇНА</span><div><span class="t">Тренінг «Операційний менеджмент і теорія обмежень Голдратта»</span><span class="m">ТОТ, 16 годин · якість не перевіряли</span><p>Знайдений в пошуку локальний тренінг з мисленнєвих процесів. Більше про виробництво, ніж про продажі. <a href="https://www.education.ua/trainings/86485/" target="_blank" rel="noopener">education.ua</a></p></div></li>
+  </ul>
+
+  <div class="example">
+    <span class="tag">Мінімальний маршрут на місяць</span>
+    <p>«Ціль-2» → курс Барнарда про рішення разом із Harmony Decision Maker → одна хмара на реальному конфлікті відділу → стаття про S&amp;T → гілка дерева за практикумом з розділу 07.</p>
+  </div>
+</section>
+
+<div id="pager" class="pager"></div>
+</main>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var saved=localStorage.getItem('toc-theme'); if(saved==='dark'||saved==='light') root.setAttribute('data-theme',saved);}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('toc-theme',next);}catch(e){}
+  });
+
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  var order=pages.map(function(p){return p.dataset.page});
+  var titles={};
+  [].slice.call(document.querySelectorAll('#navList a')).forEach(function(a){
+    titles[a.dataset.go]=a.querySelector('span:last-child').textContent;
+    var sec=document.querySelector('.page[data-page="'+a.dataset.go+'"]');
+    if(sec&&sec.querySelector('.pending')) a.classList.add('todo');
+  });
+  var pager=document.getElementById('pager');
+
+  function show(id,scroll){
+    if(order.indexOf(id)<0) id='overview';
+    pages.forEach(function(p){p.hidden=p.dataset.page!==id});
+    document.querySelectorAll('#navList a').forEach(function(a){
+      if(a.dataset.go===id){a.setAttribute('aria-current','page'); if(scroll) a.scrollIntoView({block:'nearest',inline:'center'});}
+      else a.removeAttribute('aria-current');
+    });
+    var i=order.indexOf(id), html='';
+    if(i>0) html+='<button type="button" data-go="'+order[i-1]+'"><span class="lbl">← Назад</span>'+titles[order[i-1]]+'</button>'; else html+='<span></span>';
+    if(i<order.length-1) html+='<button type="button" data-go="'+order[i+1]+'"><span class="lbl">Далі →</span>'+titles[order[i+1]]+'</button>';
+    pager.innerHTML=html;
+    try{history.replaceState(null,'','#'+id);}catch(e){}
+    if(scroll) window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-go]'); if(!t) return;
+    e.preventDefault(); show(t.dataset.go,true);
+  });
+  [].slice.call(document.querySelectorAll('.check input')).forEach(function(cb){
+    try{cb.checked=localStorage.getItem('toc-cb-'+cb.id)==='1';}catch(e){}
+    cb.addEventListener('change',function(){try{localStorage.setItem('toc-cb-'+cb.id,cb.checked?'1':'0');}catch(e){}});
+  });
+  show((location.hash||'').slice(1)||'overview',false);
+})();
+</script>
+
+</body>
+</html>
